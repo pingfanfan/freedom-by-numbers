@@ -32,6 +32,24 @@ test('matrix keeps exact user values and deduplicates matching presets',()=>{
   const b=matrixAxes({...DEFAULTS,savings:543210,goalExpense:8123});assert.ok(b.savings.includes(543210));assert.ok(b.expenses.includes(97476));
 });
 
+test('matrix includes both actual spending and the personal freedom target',()=>{
+  const p={...DEFAULTS,savings:543210,expense:8123,goalExpense:15000,coverage:80,withdrawal:3};
+  const a=matrixAxes(p);
+  assert.equal(a.annualCurrent,97476);assert.equal(a.annualTarget,180000);
+  assert.equal(a.currentSavings,543210);assert.equal(a.targetSavings,4800000);
+  assert.ok(a.expenses.includes(a.annualCurrent));assert.ok(a.expenses.includes(a.annualTarget));
+  assert.ok(a.savings.includes(a.currentSavings));assert.ok(a.savings.includes(a.targetSavings));
+  assert.equal(a.targetSavings,Math.round(calculate(p).target));
+});
+
+test('coincident current and freedom states use one matrix coordinate',()=>{
+  const p={...DEFAULTS,savings:3000000,expense:10000};
+  const a=matrixAxes(p);
+  assert.equal(a.currentSavings,a.targetSavings);assert.equal(a.annualCurrent,a.annualTarget);
+  assert.equal(a.savings.filter(s=>s===3000000).length,1);
+  assert.equal(a.expenses.filter(s=>s===120000).length,1);
+});
+
 test('staged rates switch after the exact last month of each phase',()=>{
   const p={...DEFAULTS,rateMode:'staged',firstYears:1,secondYears:1,returnRate:12,secondRate:0,finalRate:-10,inflation:0,income:0,expense:0,savings:100000};
   const r=calculate(p);

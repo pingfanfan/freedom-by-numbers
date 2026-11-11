@@ -61,10 +61,13 @@ export function depletion(savings, annualExpense, ratePlan) {
 
 export function matrixAxes(profile) {
   const annualTarget = Math.round(profile.goalExpense * 12);
+  const annualCurrent = Math.round(profile.expense * 12);
+  const currentSavings = Math.round(profile.savings);
+  const targetSavings = Math.round(profile.goalExpense * 12 * (profile.coverage / 100) / (profile.withdrawal / 100));
   // Keep the user's exact amounts, even when they are close to a preset.
-  const savings = [...new Set([500000,1000000,1500000,3000000,5000000,10000000,20000000,Math.round(profile.savings)])].sort((a,b)=>a-b);
-  const expenses = [...new Set([20000,30000,50000,100000,200000,300000,500000,750000,1000000,annualTarget])].sort((a,b)=>a-b);
-  return {savings,expenses,annualTarget};
+  const savings = [...new Set([500000,1000000,1500000,3000000,5000000,10000000,20000000,currentSavings,targetSavings])].sort((a,b)=>a-b);
+  const expenses = [...new Set([20000,30000,50000,100000,200000,300000,500000,750000,1000000,annualCurrent,annualTarget])].sort((a,b)=>a-b);
+  return {savings,expenses,annualTarget,annualCurrent,currentSavings,targetSavings};
 }
 
 export function durationClass(months) {
