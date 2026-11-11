@@ -9,6 +9,14 @@ const compact = value => {
 };
 const KEY='freedom-by-numbers-v1';
 const inputs={savings:$('savings'),income:$('income'),expense:$('expense'),goalExpense:$('goal-expense'),coverage:$('coverage'),returnRate:$('return-rate'),inflation:$('inflation'),withdrawal:$('withdrawal'),age:$('age'),firstYears:$('first-years'),secondYears:$('second-years'),secondRate:$('second-rate'),finalRate:$('final-rate')};
+const quickConfigs=[
+  {key:'savings',label:'当前可投资资产',min:0,max:5000000,step:10000,presets:[0,100000,300000,500000,1000000,2000000,3000000,5000000,10000000]},
+  {key:'income',label:'税后月收入',min:0,max:100000,step:1000,presets:[0,5000,8000,10000,15000,20000,25000,30000,50000,100000]},
+  {key:'expense',label:'当前月支出',min:0,max:50000,step:500,presets:[0,3000,5000,6000,8000,10000,15000,20000,30000,50000]},
+  {key:'goalExpense',label:'目标生活支出',min:1,max:50000,step:500,presets:[3000,5000,6000,8000,10000,15000,20000,30000,50000,100000]},
+  ...['returnRate','secondRate','finalRate'].map((key,i)=>({key,label:['年化利率','第二阶段年化利率','此后长期年化利率'][i],min:-10,max:20,step:0.5,rate:true,presets:[-5,0,2,3,4,5,6,8,10,11,15,20]}))
+];
+const quickControls=new Map();
 let profile={...DEFAULTS};
 let result;
 let axes;
@@ -34,6 +42,7 @@ try {
 } catch { /* Browser storage may be disabled. The calculator works without it. */ }
 
 function setInputs(){
+  quickControls.forEach(control=>control.max=control.config.max);
   for(const [key,input]of Object.entries(inputs)) input.value=profile[key]===null?'':(['savings','income','expense','goalExpense'].includes(key)?new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(profile[key]):profile[key]);
   document.querySelectorAll('[name="rate-mode"]').forEach(input=>input.checked=input.value===profile.rateMode);
   setRateModeUI(profile.rateMode);
@@ -48,6 +57,67 @@ function setRateModeUI(mode){
   $('rate-first-label').textContent=staged?'第一阶段':'年化利率';
   inputs.returnRate.setAttribute('aria-label',staged?'第一阶段年化利率':'固定年化利率');
   for(const key of ['firstYears','secondYears','secondRate','finalRate'])inputs[key].disabled=!staged;
+  for(const key of ['secondRate','finalRate']){
+    const control=quickControls.get(key);
+    if(control){control.element.hidden=!staged;control.range.disabled=!staged;control.select.disabled=!staged;}
+  }
+}
+
+function presetLabel(value,rate){
+  if(rate)return `${value}%`;
+  if(value>=100000000)return `${value/100000000}亿`;
+  if(value>=10000)return `${value/10000}万`;
+  return `${value}元`;
+}
+
+function mountQuickControls(){
+  for(const config of quickConfigs){
+    const element=document.createElement('div');element.className='quick-tools';
+    const range=document.createElement('input');range.type='range';range.id=`${inputs[config.key].id}-slider`;range.min=config.min;range.max=config.max;
+    // A continuous thumb preserves exact typed amounts. Dragging and keyboard
+    // actions use the configured convenient increment without rounding input on sync.
+    range.step='any';range.setAttribute('aria-label',`拖动调整${config.label}`);
+    const select=document.createElement('select');select.id=`${inputs[config.key].id}-presets`;select.setAttribute('aria-label',`${config.label}常用选项`);
+    select.add(new Option('自定义',''));
+    for(const value of config.presets)select.add(new Option(presetLabel(value,config.rate),String(value)));
+    element.append(range,select);
+    const host=inputs[config.key].closest(config.rate?'.rate-row':'.money-input');host.insertAdjacentElement('afterend',element);
+    const control={config,element,range,select,max:config.max};quickControls.set(config.key,control);
+    const applyValue=value=>{
+      const rounded=config.rate?Number(value.toFixed(2)):Math.round(value*100)/100;
+      inputs[config.key].value=config.rate?String(rounded):new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(rounded);
+      onChange();
+    };
+    range.addEventListener('input',()=>{
+      const value=Math.max(config.min,Math.min(control.max,Math.round(Number(range.value)/config.step)*config.step));
+      applyValue(value);
+    });
+    range.addEventListener('keydown',e=>{
+      const changes={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10};
+      if(!(e.key in changes)&&e.key!=='Home'&&e.key!=='End')return;
+      e.preventDefault();
+      const value=e.key==='Home'?config.min:e.key==='End'?control.max:Number(range.value)+changes[e.key]*config.step;
+      applyValue(Math.max(config.min,Math.min(control.max,value)));
+    });
+    select.addEventListener('change',()=>{
+      if(select.value===''){inputs[config.key].focus();return;}
+      applyValue(Number(select.value));
+    });
+  }
+}
+
+function syncQuickControls(){
+  for(const [key,control]of quickControls){
+    const {config,range,select}=control,value=profile[key];
+    if(!config.rate)control.max=Math.max(control.max,Math.ceil(value/config.max)*config.max);
+    range.max=control.max;range.value=value;
+    range.disabled=inputs[key].disabled;select.disabled=inputs[key].disabled;
+    const progress=(value-config.min)/(control.max-config.min)*100;
+    range.style.setProperty('--range-progress',`${Math.max(0,Math.min(100,progress))}%`);
+    range.setAttribute('aria-valuetext',config.rate?`${value}%`:`${new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(value)}元`);
+    range.title=`${config.label}：${presetLabel(value,config.rate)}；拖动按 ${presetLabel(config.step,config.rate)} 调整`;
+    select.value=config.presets.includes(value)?String(value):'';
+  }
 }
 
 function rateSummary(p){
@@ -128,6 +198,7 @@ function dateText(months){
 }
 
 function renderSummary(){
+  syncQuickControls();
   $('coverage-value').textContent=`${profile.coverage}%`;
   const pct=(profile.coverage-25)/125*100;
   inputs.coverage.style.background=`linear-gradient(to right,var(--green) ${pct}%,#e5e8f0 ${pct}%)`;
@@ -405,7 +476,7 @@ async function downloadImage(){
 $('download-button').addEventListener('click',downloadImage);
 $('export-top').addEventListener('click',downloadImage);
 
-setInputs();render();
+mountQuickControls();setInputs();render();
 if(hasStored)$('saved-status').textContent='已恢复你的本机规划';
 activateTab('chart');
 new ResizeObserver(()=>{if(!$('chart-view').hidden)renderChart();}).observe($('chart-wrap'));

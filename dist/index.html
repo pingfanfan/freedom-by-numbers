@@ -28,7 +28,7 @@
     <section class="workspace" id="calculator" aria-label="财务自由计算器">
       <aside class="profile-card card">
         <div class="section-top"><h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h14a2 2 0 0 1 2 2v12H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13v2M20 10h-6v5h6"/><path d="M17 12.5h.01"/></svg> 财务资料</h2><button type="button" class="text-button reset-button" id="reset-button" title="恢复示例数据"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></svg>重置</button></div>
-        <p class="card-intro">所有金额以人民币计，修改后自动测算。</p>
+        <p class="card-intro">可输入、拖动或选常用金额，修改后自动测算。</p>
         <form id="profile-form" novalidate>
           <div class="field"><label for="savings">当前可投资资产 <span class="field-hint" title="可用于长期投资的净资产，不含自住房及预留应急金">ⓘ</span></label><div class="money-input"><span>¥</span><input id="savings" name="savings" type="text" inputmode="decimal" autocomplete="off" value="500,000" aria-describedby="savings-error"><span class="unit">元</span></div><span class="field-error" id="savings-error"></span></div>
           <div class="field-row"><div class="field"><label for="income">税后月收入</label><div class="money-input"><span>¥</span><input id="income" name="income" type="text" inputmode="decimal" autocomplete="off" value="25,000" aria-describedby="income-error"></div><span class="field-error" id="income-error"></span></div><div class="field"><label for="expense">当前月支出</label><div class="money-input"><span>¥</span><input id="expense" name="expense" type="text" inputmode="decimal" autocomplete="off" value="10,000" aria-describedby="expense-error"></div><span class="field-error" id="expense-error"></span></div></div>
