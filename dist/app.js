@@ -1,4 +1,5 @@
 import {DEFAULTS,calculate,depletion,matrixAxes,durationClass,milestoneMonth} from './model.js';
+import {track} from './analytics.js';
 
 const $=id=>document.getElementById(id);
 const money = value => new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0}).format(value);
@@ -25,6 +26,7 @@ let toastTimer;
 let chartState;
 let selectedCell=null;
 let saveAllowed=true;
+let usageTracked=false;
 
 function notify(message){
   $('toast').textContent=message;$('toast').hidden=false;
@@ -326,6 +328,7 @@ function render(){
 function onChange(){
   if(readInputs()){
     hasStored=true;saveAllowed=true;render();storeProfile();
+    if(!usageTracked&&track('calculator_used'))usageTracked=true;
   }
 }
 
@@ -338,7 +341,7 @@ for(const input of Object.values(inputs)){
     });
   }
 }
-document.querySelectorAll('[name="rate-mode"]').forEach(input=>input.addEventListener('change',onChange));
+document.querySelectorAll('[name="rate-mode"]').forEach(input=>input.addEventListener('change',()=>{onChange();track('change_rate_mode');}));
 
 $('profile-form').addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-goal]').forEach(button=>button.addEventListener('click',()=>{inputs.goalExpense.value=money(Number(button.dataset.goal));onChange();}));
@@ -362,7 +365,7 @@ function activateTab(name){
   if(name==='chart'&&result)renderChart();
 }
 $('chart-tab').addEventListener('click',()=>activateTab('chart'));
-$('milestone-tab').addEventListener('click',()=>activateTab('milestone'));
+$('milestone-tab').addEventListener('click',()=>{activateTab('milestone');track('view_milestones');});
 document.querySelector('.segmented').addEventListener('keydown',e=>{
   if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
     e.preventDefault();const n=e.key==='Home'?'chart':e.key==='End'?'milestone':$('chart-tab').getAttribute('aria-selected')==='true'?'milestone':'chart';activateTab(n);$(`${n}-tab`).focus();
@@ -379,7 +382,7 @@ $('matrix-comparison').addEventListener('click',e=>{
   const cell=document.querySelector(button.dataset.stateView==='now'?'.current-cell':'.freedom-cell');
   if(!cell)return;
   cell.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center',inline:'center'});
-  cell.focus({preventScroll:true});cell.click();
+  cell.focus({preventScroll:true});cell.click();track('view_matrix_state');
 });
 
 $('matrix-body').addEventListener('click',e=>{
@@ -470,7 +473,7 @@ async function downloadImage(){
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     if(!blob)throw new Error('image export failed');
     const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`我的财务自由表-${new Date().toISOString().slice(0,10)}.png`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-    notify('你的专属自由表已生成，正在保存图片');
+    notify('你的专属自由表已生成，正在保存图片');track('export_image');
   }catch{notify('图片暂未生成，请稍后再试');}finally{button.disabled=false;$('export-top').disabled=false;}
 }
 $('download-button').addEventListener('click',downloadImage);

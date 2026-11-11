@@ -4,11 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f8fa">
-  <meta name="description" content="输入存款、月收入与生活目标，生成专属财务自由表，看见每一步如何靠近你想要的生活。">
-  <title>自在有数 · 你的财务自由地图</title>
+  <!-- site-meta:start -->
+<title>自在有数 · 免费财务自由计算器</title>
+<meta name="description" content="免费的财务自由计算器。输入存款、月收入与生活目标，查看达成时间、资产增长曲线及个人财务自由表。">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://freedom-map-pingfan.pingfan.chatgpt.site/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="自在有数">
+<meta property="og:title" content="自在有数 · 免费财务自由计算器">
+<meta property="og:description" content="免费的财务自由计算器。输入存款、月收入与生活目标，查看达成时间、资产增长曲线及个人财务自由表。">
+<meta property="og:url" content="https://freedom-map-pingfan.pingfan.chatgpt.site/">
+<meta property="og:image" content="https://freedom-map-pingfan.pingfan.chatgpt.site/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"自在有数","url":"https://freedom-map-pingfan.pingfan.chatgpt.site/","description":"免费的财务自由计算器。输入存款、月收入与生活目标，查看达成时间、资产增长曲线及个人财务自由表。","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"zh-CN","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"author":{"@type":"Person","name":"pingfan","url":"https://github.com/pingfanfan"}}</script>
+<!-- site-meta:end -->
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" type="module"></script>
+  <script src="./site.js" type="module"></script>
 </head>
 <body>
   <header class="site-header">
@@ -22,7 +38,7 @@
   <main>
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy"><p class="breadcrumb">个人规划 <span>/</span> 财务自由</p><div class="page-title-row"><h1 id="page-title">财务自由规划</h1><span class="page-badge">个人计划</span></div><p class="hero-description">根据你的资产、收支与生活目标，测算财务自由的达成时间。</p></div>
-      <div class="hero-actions"><span class="currency-badge">CNY <span>人民币</span></span><button type="button" class="primary-button" id="export-top"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>导出规划表</button></div>
+      <div class="hero-actions"><span class="currency-badge">CNY <span>人民币</span></span><button type="button" class="download-button" data-share-tool><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg>分享工具</button><button type="button" class="primary-button" id="export-top"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>导出规划表</button></div>
     </section>
 
     <section class="workspace" id="calculator" aria-label="财务自由计算器">
@@ -83,10 +99,16 @@
       <div class="matrix-card card"><div class="matrix-toolbar"><div class="matrix-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18M15 9v12M3 15h18"/></svg><strong>存款 × 年度支出</strong><span class="table-badge">含个人情境</span></div><span class="matrix-assumption" id="matrix-assumption">固定年化 6% · 通胀 2%</span></div><div class="matrix-comparison" id="matrix-comparison" aria-label="当前状态与财富自由目标对照"></div><div class="matrix-scroll" tabindex="0" role="region" aria-label="财务自由表，可横向滚动"><table id="freedom-table"><caption class="sr-only">不同初始存款与年度支出组合下的预计资产支撑时长，蓝框标记当前存款与实际支出，绿框标记目标资产与目标支出。</caption><thead id="matrix-head"></thead><tbody id="matrix-body"></tbody></table></div><div class="matrix-legend"><div class="legend-items"><span><i style="background:#f3dedb"></i>2 年以内</span><span><i style="background:#f2e5d7"></i>2–6 年</span><span><i style="background:#f1edcf"></i>6–12 年</span><span><i style="background:#e4e9d4"></i>12–30 年</span><span><i style="background:#dce9e1"></i>30 年以上</span></div><div class="state-keys"><span class="your-cell-key"><i></i>现在的状态</span><span class="your-cell-key freedom-key"><i></i>财富自由目标</span></div></div><div class="matrix-note"><span id="matrix-detail">点击任意格子，查看该情境的详细测算。</span><span>同一利率路径对比 · 不计工资收入</span></div></div>
     </section>
 
+    <section class="faq-section" aria-labelledby="faq-title"><div class="matrix-heading"><div><h2 id="faq-title">常见问题</h2><p>先理解计算方式，再做适合自己的规划。</p></div></div><div class="faq-grid">
+      <details><summary>什么是这里的“财务自由”？</summary><p>工具将目标年支出乘以你选择的被动收入覆盖比例，再除以年提取比例，得到目标资产。覆盖 100% 表示希望这部分收入覆盖全部目标生活支出，部分覆盖则对应你设定的阶段目标。</p></details>
+      <details><summary>存款和收入会被上传吗？</summary><p>不会。财务计算和图片生成在本机浏览器完成，规划资料也保存在本机。分享工具链接不会附带金额。可在页脚清除本地数据，更多说明见<a href="./privacy.html">隐私说明</a>。</p></details>
+      <details><summary>“永远花不完”是不是收益保证？</summary><p>不是。它仅表示在你设定的利率路径及末阶段利率永久不变的数学假设下，利息可以覆盖支出。现实中的市场波动、税费和突发支出可能改变结果。</p></details>
+      <details><summary>怎样保存或分享我的规划？</summary><p>点击“导出财务自由表”可在本机生成图片，里面包含现在和目标状态。图片含有你填写的金额，请自行决定是否分享；如果只想推荐这个工具，请使用“分享工具”。</p></details>
+    </div></section>
 
   </main>
 
-  <footer><a class="footer-brand" href="./">自在有数 <span>·</span> 个人财务规划工具</a><div><span>仅供规划参考，不构成投资建议</span><button type="button" data-open-method>关于计算</button><button type="button" id="clear-button">清除本地数据</button></div></footer>
+  <footer><a class="footer-brand" href="./">自在有数 <span>·</span> 个人财务规划工具</a><div><span>仅供规划参考，不构成投资建议</span><button type="button" data-open-method>关于计算</button><a href="./about.html">关于本站</a><a href="./privacy.html">隐私说明</a><button type="button" data-analytics-settings>统计设置</button><a data-feedback-link hidden target="_blank" rel="noopener noreferrer">反馈</a><button type="button" id="clear-button">清除本地数据</button></div></footer>
   <dialog id="method-dialog" aria-labelledby="method-title"><div class="dialog-top"><span class="eyebrow">计算方式与假设</span><button class="close-button" id="close-dialog" type="button" aria-label="关闭">×</button></div><h2 id="method-title">了解你的测算结果</h2><p>这是一份可调整假设的数学规划。它不会预测市场，也不保证某个提取比例可以终身持续。</p><div class="method-step"><span>01</span><div><h3>先算出目标资产</h3><p>目标资产 = 目标月支出 × 12 × 被动收入覆盖比例 ÷ 年提取比例。默认 4% 只是可编辑的计算参数，并非收益保证或个性化建议。</p></div></div><div class="method-step"><span>02</span><div><h3>按月积累，考虑通胀</h3><p>实际年收益 = (1 + 对应阶段年化收益) ÷ (1 + 通胀率) − 1；月收益由年收益折算。固定模式使用同一利率；分阶段模式在每个阶段结束后的下一个月切换利率，最后阶段延续至模拟结束。资产每月先增长，再加上税后收入减去当前支出的结余，首次达到目标即视为达成。</p><p>所有金额都按今天的购买力展示，收入和支出假设随通胀同步增长。预期收益应为扣除费用后的收益；不额外模拟税费、养老金、一次性支出或收入中断。可投资存款应先扣除负债、应急金及不可动用资产。</p></div></div><div class="method-step"><span>03</span><div><h3>读懂你的自由表</h3><p>矩阵不计工资收入，每月末支付生活费，并按所设利率路径及通胀折算计息。「永远花不完」表示资产经过前面各阶段后，在最后阶段利率永久保持不变的假设下，利息可以持续覆盖支出；固定利率模式则假设全程利率不变。蓝框对应当前资产和实际支出，绿框对应目标资产和目标生活支出；两种情境均以同一条利率路径从今天起比较，不把工资计入支撑时长。目标资产按提取比例计算，达到目标不等于保证永不耗尽。这是数学模型的结果，不是现实收益保证。超过 100 年仍未耗尽且未满足这一条件的情境，显示「100年以上」。</p></div></div><div class="method-reference">计算思路参考 <a href="https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" target="_blank" rel="noopener noreferrer">Investor.gov 复利计算器 ↗</a>；本站增加了通胀折算及目标覆盖比例。达成时间最多模拟 100 年。</div><div class="dialog-bottom"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 5 7 9 7 9s7-4 7-9V6l-7-3Z"/></svg>信息仅保存在本机浏览器，不上传财务数据。</div></dialog>
   <div class="toast" id="toast" role="status" hidden></div>
 </body>

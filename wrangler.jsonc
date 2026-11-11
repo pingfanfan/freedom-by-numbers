@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "freedom-by-numbers",
+  "compatibility_date": "2026-11-11",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "workers_dev": true
+}
