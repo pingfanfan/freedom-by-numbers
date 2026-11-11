@@ -8,7 +8,7 @@ const compact = value => {
   return money(value);
 };
 const KEY='freedom-by-numbers-v1';
-const inputs={savings:$('savings'),income:$('income'),expense:$('expense'),goalExpense:$('goal-expense'),coverage:$('coverage'),returnRate:$('return-rate'),inflation:$('inflation'),withdrawal:$('withdrawal'),age:$('age')};
+const inputs={savings:$('savings'),income:$('income'),expense:$('expense'),goalExpense:$('goal-expense'),coverage:$('coverage'),returnRate:$('return-rate'),inflation:$('inflation'),withdrawal:$('withdrawal'),age:$('age'),firstYears:$('first-years'),secondYears:$('second-years'),secondRate:$('second-rate'),finalRate:$('final-rate')};
 let profile={...DEFAULTS};
 let result;
 let axes;
@@ -24,18 +24,34 @@ function notify(message){
 }
 
 function validProfile(p){
-  return p && Object.entries(DEFAULTS).every(([key])=>key==='age'&&p[key]===null || Number.isFinite(p[key])) && p.savings>=0 && p.savings<=1e11 && p.income>=0 && p.income<=1e9 && p.expense>=0 && p.expense<=1e9 && p.goalExpense>0 && p.goalExpense<=1e9 && p.coverage>=25 && p.coverage<=150 && p.returnRate>=-10 && p.returnRate<=20 && p.inflation>=0 && p.inflation<=15 && p.withdrawal>=1 && p.withdrawal<=10 && (p.age===null || p.age>=18&&p.age<=90);
+  return p && Object.entries(DEFAULTS).filter(([key])=>key!=='rateMode').every(([key])=>key==='age'&&p[key]===null || Number.isFinite(p[key])) && p.savings>=0 && p.savings<=1e11 && p.income>=0 && p.income<=1e9 && p.expense>=0 && p.expense<=1e9 && p.goalExpense>0 && p.goalExpense<=1e9 && p.coverage>=25 && p.coverage<=150 && p.returnRate>=-10 && p.returnRate<=20 && p.inflation>=0 && p.inflation<=15 && p.withdrawal>=1 && p.withdrawal<=10 && (p.age===null || p.age>=18&&p.age<=90&&Number.isInteger(p.age)) && ['fixed','staged'].includes(p.rateMode) && [p.firstYears,p.secondYears].every(y=>Number.isInteger(y)&&y>=1&&y<=50) && p.firstYears+p.secondYears<=99 && [p.secondRate,p.finalRate].every(r=>r>=-10&&r<=20);
 }
 
 try {
   const saved=JSON.parse(localStorage.getItem(KEY));
-  if(validProfile(saved)){profile={...saved};hasStored=true;}
+  const migrated=saved&&typeof saved==='object'&&!Array.isArray(saved)?{...DEFAULTS,...saved}:null;
+  if(validProfile(migrated)){profile=migrated;hasStored=true;}
 } catch { /* Browser storage may be disabled. The calculator works without it. */ }
 
 function setInputs(){
   for(const [key,input]of Object.entries(inputs)) input.value=profile[key]===null?'':(['savings','income','expense','goalExpense'].includes(key)?new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(profile[key]):profile[key]);
+  document.querySelectorAll('[name="rate-mode"]').forEach(input=>input.checked=input.value===profile.rateMode);
+  setRateModeUI(profile.rateMode);
   document.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
   document.querySelectorAll('.field-error').forEach(e=>e.textContent='');
+}
+
+function setRateModeUI(mode){
+  const staged=mode==='staged';
+  $('rate-table').classList.toggle('is-staged',staged);
+  for(const id of ['rate-table-head','first-duration','second-stage','final-stage'])$(id).hidden=!staged;
+  $('rate-first-label').textContent=staged?'第一阶段':'年化利率';
+  inputs.returnRate.setAttribute('aria-label',staged?'第一阶段年化利率':'固定年化利率');
+  for(const key of ['firstYears','secondYears','secondRate','finalRate'])inputs[key].disabled=!staged;
+}
+
+function rateSummary(p){
+  return p.rateMode==='staged'?`前${p.firstYears}年 ${p.returnRate}% → 再${p.secondYears}年 ${p.secondRate}% → 此后 ${p.finalRate}%`:`固定年化 ${p.returnRate}%`;
 }
 
 function getInputValue(input){
@@ -46,6 +62,8 @@ function getInputValue(input){
 
 function readInputs(){
   const next={...profile};
+  next.rateMode=document.querySelector('[name="rate-mode"]:checked').value;
+  setRateModeUI(next.rateMode);
   let valid=true;
   for(const key of ['savings','income','expense','goalExpense']){
     const input=inputs[key];
@@ -59,17 +77,22 @@ function readInputs(){
     input.setAttribute('aria-invalid',error?'true':'false');
     if(error)valid=false;else next[key]=value;
   }
-  const bounds={returnRate:[-10,20],inflation:[0,15],withdrawal:[1,10],age:[18,90]};
-  let advancedError='';
+  const bounds={returnRate:[-10,20],inflation:[0,15],withdrawal:[1,10],age:[18,90],...(next.rateMode==='staged'?{firstYears:[1,50],secondYears:[1,50],secondRate:[-10,20],finalRate:[-10,20]}:{})};
+  let advancedError='',rateError='';
+  const names={returnRate:'年化利率',inflation:'通胀率',withdrawal:'提取比例',age:'年龄',firstYears:'第一阶段年数',secondYears:'第二阶段年数',secondRate:'第二阶段利率',finalRate:'长期利率'};
   for(const [key,[min,max]]of Object.entries(bounds)){
     const input=inputs[key];
     if(key==='age'&&input.value===''){next.age=null;input.setAttribute('aria-invalid','false');continue;}
     const value=Number(input.value);
-    if(input.value===''||!Number.isFinite(value)||value<min||value>max || key==='age'&&!Number.isInteger(value)){
-      advancedError=`请将${{returnRate:'收益率',inflation:'通胀率',withdrawal:'提取比例',age:'年龄'}[key]}设在 ${min}–${max}${key==='age'?' 岁（整数）':'%'}之间`;
+    const integer=key==='age'||key.endsWith('Years');
+    if(input.value===''||!Number.isFinite(value)||value<min||value>max || integer&&!Number.isInteger(value)){
+      const message=`请将${names[key]}设在 ${min}–${max}${integer?(key==='age'?' 岁（整数）':' 年（整数）'):'%'}之间`;
+      if(['returnRate','firstYears','secondYears','secondRate','finalRate'].includes(key))rateError=message;else advancedError=message;
       input.setAttribute('aria-invalid','true');valid=false;
     }else{next[key]=value;input.setAttribute('aria-invalid','false');}
   }
+  if(!rateError&&next.rateMode==='staged'&&next.firstYears+next.secondYears>99){rateError='前两个阶段的总时长请不超过 99 年';valid=false;}
+  $('rate-error').textContent=rateError;
   $('advanced-error').textContent=advancedError;
   next.coverage=Number(inputs.coverage.value);
   if(valid){profile=next;return true;}
@@ -83,7 +106,7 @@ function storeProfile(){
 }
 
 function durationText(d){
-  if(d.sustainable)return '模型可持续';
+  if(d.sustainable)return '永远花不完';
   if(!Number.isFinite(d.months))return '100年以上';
   if(d.months===0)return '无可用存款';
   if(d.months<12)return `${Number(d.months.toFixed(1))}个月`;
@@ -112,7 +135,8 @@ function renderSummary(){
   $('monthly-surplus').innerHTML=`${result.monthlySurplus<0?'−':''}¥${money(Math.abs(result.monthlySurplus))} <small>${profile.income===0?'暂无收入':`储蓄率 ${Math.round(sr)}%`}</small>`;
   $('monthly-surplus').parentElement.classList.toggle('negative',result.monthlySurplus<0);
   document.querySelectorAll('[data-goal]').forEach(b=>b.classList.toggle('active',Number(b.dataset.goal)===profile.goalExpense));
-  $('assumption-preview').textContent=`收益 ${profile.returnRate}% · 通胀 ${profile.inflation}%`;
+  $('assumption-preview').textContent=`${profile.rateMode==='staged'?'分阶段利率':`利率 ${profile.returnRate}%`} · 通胀 ${profile.inflation}%`;
+  $('rate-description').textContent=rateSummary(profile)+(profile.rateMode==='staged'?'；最后阶段利率保持不变。':'；全程保持不变。');
   $('example-badge').hidden=hasStored;
   $('time-value').innerHTML=timeText(result.months,true);
   $('time-value').classList.toggle('long-value',result.months===null||result.months===0);
@@ -199,16 +223,16 @@ function renderInsight(){
 function renderMatrix(){
   axes=matrixAxes(profile);
   const currentSavings=Math.round(profile.savings);
-  $('matrix-assumption').textContent=`年化收益 ${profile.returnRate}% · 通胀 ${profile.inflation}% · 实际年收益 ${(((1+profile.returnRate/100)/(1+profile.inflation/100)-1)*100).toFixed(2)}%`;
+  $('matrix-assumption').textContent=`${rateSummary(profile)} · 通胀 ${profile.inflation}%`;
   $('matrix-head').innerHTML=`<tr><th scope="col"><span class="axis-arrow">存款 →</span>每年支出 ↓</th>${axes.savings.map(s=>`<th scope="col" class="${s===currentSavings?'personal-column':''}"><span class="col-amount">¥${compact(s)}</span>${s===currentSavings?'<small class="you-tag">你的存款</small>':`<small>可投资资产</small>`}</th>`).join('')}</tr>`;
   $('matrix-body').innerHTML=axes.expenses.map((annual,i)=>`<tr><th scope="row" class="${annual===axes.annualTarget?'personal-row':''}">¥${compact(annual)}<small>${annual===axes.annualTarget?'你的目标 · ':''}月均 ¥${compact(annual/12)}</small></th>${axes.savings.map((s,j)=>{
-    const d=depletion(s,annual,result.monthlyRate);
+    const d=depletion(s,annual,result.ratePlan);
     const current=s===currentSavings&&annual===axes.annualTarget;
     return `<td><button type="button" class="${durationClass(d.months)}${current?' current-cell':''}" data-row="${i}" data-col="${j}" aria-label="存款${money(s)}元，每年支出${money(annual)}元：${durationText(d)}${current?'，你的当前位置':''}" aria-pressed="false">${durationText(d)}</button></td>`;
   }).join('')}</tr>`).join('');
   selectedCell=null;
-  const d=depletion(currentSavings,axes.annualTarget,result.monthlyRate);
-  $('matrix-detail').textContent=`你现在的存款 ¥${compact(currentSavings)}，按目标生活支出，可支撑${d.sustainable?'：模型可持续':`约 ${durationText(d)}`}。`;
+  const d=depletion(currentSavings,axes.annualTarget,result.ratePlan);
+  $('matrix-detail').textContent=`你现在的存款 ¥${compact(currentSavings)}，按目标生活支出及所设利率路径：${d.sustainable?'永远花不完':`预计可支撑约 ${durationText(d)}`}。`;
 }
 
 function render(){
@@ -231,6 +255,7 @@ for(const input of Object.values(inputs)){
     });
   }
 }
+document.querySelectorAll('[name="rate-mode"]').forEach(input=>input.addEventListener('change',onChange));
 
 $('profile-form').addEventListener('submit',e=>e.preventDefault());
 document.querySelectorAll('[data-goal]').forEach(button=>button.addEventListener('click',()=>{inputs.goalExpense.value=money(Number(button.dataset.goal));onChange();}));
@@ -271,8 +296,8 @@ $('matrix-body').addEventListener('click',e=>{
   if(selectedCell){selectedCell.classList.remove('selected-cell');selectedCell.setAttribute('aria-pressed','false');}
   selectedCell=button;button.classList.add('selected-cell');button.setAttribute('aria-pressed','true');
   const s=axes.savings[Number(button.dataset.col)],annual=axes.expenses[Number(button.dataset.row)];
-  const d=depletion(s,annual,result.monthlyRate);
-  $('matrix-detail').textContent=`存款 ¥${compact(s)} · 每年支出 ¥${compact(annual)}（月均 ¥${money(annual/12)}）→ ${d.sustainable?'恒定实际收益假设下，余额不下降':`预计可支撑 ${durationText(d)}`}。`;
+  const d=depletion(s,annual,result.ratePlan);
+  $('matrix-detail').textContent=`存款 ¥${compact(s)} · 每年支出 ¥${compact(annual)}（月均 ¥${money(annual/12)}）→ ${d.sustainable?'永远花不完（按所设利率路径，末阶段长期不变）':`预计可支撑 ${durationText(d)}`}。`;
 });
 
 $('chart-wrap').addEventListener('pointermove',e=>{
@@ -319,16 +344,16 @@ async function downloadImage(){
     const cards=[['距离目标财务自由',timeText(exportResult.months)],['目标资产（今日购买力）',`¥${compact(exportResult.target)}`],['当前自由进度',`${exportResult.progress.toFixed(1)}%`]];
     cards.forEach(([label,value],i)=>{const x=55+i*(cw+15);roundedRect(ctx,x,cardY,cw,111,10,i===0?'#edf0ff':'#fff','#e2e5eb');ctx.font=font(14);ctx.fillStyle='#697181';ctx.fillText(label,x+23,cardY+30);ctx.font=font(30,500);ctx.fillStyle='#20242d';ctx.fillText(value,x+23,cardY+77);});
     ctx.font=font(14);ctx.fillStyle='#535b6a';ctx.fillText(`目标月支出 ¥${money(exportProfile.goalExpense)} · 被动收入覆盖 ${exportProfile.coverage}% · 年提取比例 ${exportProfile.withdrawal}%`,55,326);
-    ctx.fillStyle='#697181';ctx.fillText(`年化收益假设 ${exportProfile.returnRate}% · 通胀 ${exportProfile.inflation}% · 不计工作收入 · 每月末支取`,55,352);
+    ctx.fillStyle='#697181';ctx.fillText(`${rateSummary(exportProfile)} · 通胀 ${exportProfile.inflation}% · 不计工作收入 · 每月末支取`,55,352);
     const tx=55,ty=379,labelW=150,cellGap=10,cellW=(W-110-labelW)/cols;
     ctx.font=font(13);ctx.fillStyle='#697181';ctx.fillText('存款 →',tx,ty+18);ctx.fillText('年支出 ↓',tx,ty+40);
     exportAxes.savings.forEach((s,j)=>{ctx.textAlign='center';ctx.font=font(16,500);ctx.fillStyle=s===Math.round(exportProfile.savings)?'#3e50b7':'#535b6a';ctx.fillText(`¥${compact(s)}`,tx+labelW+(j+.5)*cellW,ty+24);if(s===Math.round(exportProfile.savings)){ctx.font=font(10);ctx.fillText('你的存款',tx+labelW+(j+.5)*cellW,ty+43);}});
     const palette={'duration-short':['#f3dedb','#9f6159'],'duration-medium':['#f2e5d7','#9c7b52'],'duration-mid':['#f1edcf','#9c914f'],'duration-long':['#e4e9d4','#7d8c56'],'duration-infinite':['#dce9e1','#60806b']};
-    exportAxes.expenses.forEach((annual,i)=>{const yy=ty+57+i*67;ctx.textAlign='left';ctx.font=font(16,500);ctx.fillStyle='#535b6a';ctx.fillText(`¥${compact(annual)}`,tx,yy+25);ctx.font=font(10);ctx.fillStyle='#697181';ctx.fillText(annual===exportAxes.annualTarget?'你的目标支出':`月均 ¥${money(annual/12)}`,tx,yy+44);exportAxes.savings.forEach((s,j)=>{const d=depletion(s,annual,exportResult.monthlyRate);const [bg,fg]=palette[durationClass(d.months)];const xx=tx+labelW+j*cellW;roundedRect(ctx,xx,yy,cellW-cellGap,57,6,bg);const current=s===Math.round(exportProfile.savings)&&annual===exportAxes.annualTarget;if(current){ctx.strokeStyle='#4b60d2';ctx.lineWidth=2;ctx.stroke();}ctx.textAlign='center';ctx.font=font(14,500);ctx.fillStyle=fg;ctx.fillText(durationText(d),xx+(cellW-cellGap)/2,yy+34);});});
+    exportAxes.expenses.forEach((annual,i)=>{const yy=ty+57+i*67;ctx.textAlign='left';ctx.font=font(16,500);ctx.fillStyle='#535b6a';ctx.fillText(`¥${compact(annual)}`,tx,yy+25);ctx.font=font(10);ctx.fillStyle='#697181';ctx.fillText(annual===exportAxes.annualTarget?'你的目标支出':`月均 ¥${money(annual/12)}`,tx,yy+44);exportAxes.savings.forEach((s,j)=>{const d=depletion(s,annual,exportResult.ratePlan);const [bg,fg]=palette[durationClass(d.months)];const xx=tx+labelW+j*cellW;roundedRect(ctx,xx,yy,cellW-cellGap,57,6,bg);const current=s===Math.round(exportProfile.savings)&&annual===exportAxes.annualTarget;if(current){ctx.strokeStyle='#4b60d2';ctx.lineWidth=2;ctx.stroke();}ctx.textAlign='center';ctx.font=font(14,500);ctx.fillStyle=fg;ctx.fillText(durationText(d),xx+(cellW-cellGap)/2,yy+34);});});
     ctx.textAlign='left';const fy=ty+57+rows*67+17;
     const legend=[['2 年以内','#f3dedb'],['2–6 年','#f2e5d7'],['6–12 年','#f1edcf'],['12–30 年','#e4e9d4'],['30 年以上','#dce9e1']];
     legend.forEach(([label,color],i)=>{const xx=55+i*190;roundedRect(ctx,xx,fy-10,22,12,3,color);ctx.font=font(11);ctx.fillStyle='#697181';ctx.fillText(label,xx+31,fy);});
-    ctx.font=font(11);ctx.fillStyle='#697181';ctx.fillText('「模型可持续」仅指恒定收益假设下余额不下降。收益有波动，模拟不保证现实中永续，不构成投资建议。',55,fy+29);
+    ctx.font=font(11);ctx.fillStyle='#697181';ctx.fillText('「永远花不完」基于所设利率路径及末阶段利率长期不变的数学假设，不保证现实收益，不构成投资建议。',55,fy+29);
     ctx.fillText('信息仅保存在本机浏览器 · '+new Intl.DateTimeFormat('zh-CN').format(new Date()),55,fy+50);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     if(!blob)throw new Error('image export failed');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DEFAULTS,calculate,depletion,realMonthlyRate,matrixAxes,milestoneMonth} from '../dist/model.js';
+import {DEFAULTS,calculate,depletion,realMonthlyRate,createRatePlan,matrixAxes,milestoneMonth} from '../dist/model.js';
 
 test('zero real return reaches a known target with month-end savings',()=>{
   const r=calculate({...DEFAULTS,savings:0,income:10000,expense:0,goalExpense:1000,returnRate:2,inflation:2,withdrawal:4});
@@ -30,4 +30,46 @@ test('constant-yield sustainability is separate from a 100-year censoring limit'
 test('matrix keeps exact user values and deduplicates matching presets',()=>{
   const a=matrixAxes(DEFAULTS);assert.equal(a.savings.filter(s=>s===500000).length,1);assert.ok(a.expenses.includes(120000));
   const b=matrixAxes({...DEFAULTS,savings:543210,goalExpense:8123});assert.ok(b.savings.includes(543210));assert.ok(b.expenses.includes(97476));
+});
+
+test('staged rates switch after the exact last month of each phase',()=>{
+  const p={...DEFAULTS,rateMode:'staged',firstYears:1,secondYears:1,returnRate:12,secondRate:0,finalRate:-10,inflation:0,income:0,expense:0,savings:100000};
+  const r=calculate(p);
+  assert.ok(Math.abs(r.points[12].assets-112000)<1e-6);
+  assert.ok(Math.abs(r.points[24].assets-112000)<1e-6);
+  assert.ok(Math.abs(r.points[36].assets-100800)<1e-6);
+  assert.equal(r.ratePlan.terminalMonth,25);
+  assert.equal(r.ratePlan.monthlyRates[11],realMonthlyRate(12,0));
+  assert.equal(r.ratePlan.monthlyRates[12],0);
+  assert.equal(r.ratePlan.monthlyRates[24],realMonthlyRate(-10,0));
+});
+
+test('equal staged rates reproduce the fixed-rate accumulation and drawdown',()=>{
+  const fixed=calculate(DEFAULTS);
+  const staged=calculate({...DEFAULTS,rateMode:'staged',secondRate:6,finalRate:6});
+  assert.equal(staged.months,fixed.months);
+  assert.equal(staged.points[600].assets,fixed.points[600].assets);
+  assert.deepEqual(depletion(500000,120000,staged.ratePlan),depletion(500000,120000,fixed.monthlyRate));
+});
+
+test('a high early rate cannot establish perpetual coverage when later rates fall',()=>{
+  const p={...DEFAULTS,rateMode:'staged',firstYears:1,secondYears:1,returnRate:10,secondRate:10,finalRate:0,inflation:0};
+  assert.equal(depletion(1000000,50000,realMonthlyRate(10,0)).sustainable,true);
+  const d=depletion(1000000,50000,createRatePlan(p));
+  assert.equal(d.sustainable,false);assert.ok(Number.isFinite(d.months));
+});
+
+test('assets must survive early losses before a profitable terminal phase',()=>{
+  const plan=createRatePlan({...DEFAULTS,rateMode:'staged',firstYears:1,secondYears:1,returnRate:-10,secondRate:-10,finalRate:20,inflation:0});
+  const d=depletion(10000,120000,plan);
+  assert.equal(d.sustainable,false);assert.ok(d.months<1);
+  assert.equal(depletion(3000000,12000,plan).sustainable,true);
+});
+
+test('lower later rates delay the personal target and preserve inflation treatment',()=>{
+  const fixed=calculate(DEFAULTS),staged=calculate({...DEFAULTS,rateMode:'staged'});
+  assert.ok(staged.months>fixed.months);
+  assert.equal(staged.ratePlan.monthlyRates[60],realMonthlyRate(4,2));
+  assert.equal(staged.ratePlan.monthlyRates[120],realMonthlyRate(3,2));
+  assert.equal(staged.points[60].assets,fixed.points[60].assets);
 });
