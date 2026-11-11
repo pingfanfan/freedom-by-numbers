@@ -2,6 +2,14 @@
 
 源码仓库：`https://github.com/pingfanfan/freedom-by-numbers`（私有）。域名注册人、Cloudflare 账户、统计属性和 GitHub 仓库都应属于维护者本人。
 
+## 已确定的上线方案
+
+- 正式域名：`zaotuixiu.com`（早退休），维护者已选定，域名年度预算为 20 美元。
+- 服务国内外用户，使用维护者现有的 Cloudflare 账户部署静态站点。
+- 截至 2026-11-11，域名购买、账户部署授权和统计站点接入尚待完成；不能将预览地址视为正式上线。
+- Cloudflare 公示的标准 `.com` 注册和续费价格均为每年 11.17 美元；实际可用性、税费和报价以购买页面为准。注册时选择一年，由维护者填写真实联系资料、审阅协议并付款。自动续费默认开启，按维护者意愿调整。
+- 正式域名注册成功后，再修改规范网址、搜索抓取设置和 Custom Domain，保留现有私人预览设置直到切换完成。
+
 ## 当前已经准备
 
 - 本地计算器与个人状态对照表、分阶段利率、图片导出、分享纯工具链接。
@@ -12,7 +20,7 @@
 
 ## 必须由维护者确定
 
-1. 访问人群所在地区、要用的域名和年度预算。域名注册、续费报价和是否自动续费确定后再购买；这里只准备配置，不会自动购买。
+1. 在自己的 Cloudflare 账户完成 `zaotuixiu.com` 注册，核对首年、续费与税费均符合年度预算，并确定是否自动续费。域名已经选定，不再重新选择名称。
 2. 登录维护者自己的 Cloudflare 账户。账户创建和域名注册使用维护者真实信息。账户的 API 密钥不要放进聊天、仓库或前端代码。
 3. 在 Cloudflare Web Analytics 中为最终域名添加站点，采用手动安装脚本的方式，避免与本项目的手动接入重复。将公开的站点 token 填入 `site.config.json` 的 `analytics.cloudflareToken`。
 4. 若需要计算器/导出等功能事件，再创建维护者自己的 GA4 属性和网页数据流；关闭该数据流中的增强型衡量（尤其表单和站内搜索）及广告功能，填入 `analytics.ga4MeasurementId`。本项目发送的事件参数不含表单值，不应再接入自动录屏或表单采集。
@@ -63,6 +71,8 @@ Cloudflare Web Analytics 提供访问量、访客、来源、地区、设备、�
 
 官方参考：
 
+- https://developers.cloudflare.com/registrar/get-started/register-domain/
+- https://pricing.registrar.cloudflare.com/?q=com
 - https://developers.cloudflare.com/workers/static-assets/
 - https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/
 - https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/
