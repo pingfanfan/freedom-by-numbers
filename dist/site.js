@@ -19,7 +19,7 @@ document.querySelectorAll('[data-analytics-settings]').forEach(button=>button.ad
 
 document.querySelectorAll('[data-share-tool]').forEach(button=>button.addEventListener('click',async()=>{
   // Share the public tool, never the current URL's query string or form data.
-  const url=new URL('/',siteConfig.siteUrl).href;
+  const url=new URL(siteConfig.siteUrl).href;
   try{
     if(navigator.share)await navigator.share({title:siteConfig.name+' · 财务自由计算器',text:'输入自己的资产和收支，生成专属财务自由表。',url});
     else if(navigator.clipboard){await navigator.clipboard.writeText(url);showStatus('工具链接已复制，不包含你的财务资料。');}

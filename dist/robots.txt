@@ -1,2 +1,4 @@
 User-agent: *
-Disallow: /
+Allow: /zaotuixiu/
+Disallow: /zaotuixiu/404.html
+Sitemap: https://pingfanfan.github.io/zaotuixiu/sitemap.xml

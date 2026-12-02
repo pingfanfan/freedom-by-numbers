@@ -1,10 +1,11 @@
 {
   "name": "自在有数",
   "description": "免费的财务自由计算器。输入存款、月收入与生活目标，查看达成时间、资产增长曲线及个人财务自由表。",
-  "siteUrl": "https://freedom-map-pingfan.pingfan.chatgpt.site",
-  "indexing": false,
+  "siteUrl": "https://pingfanfan.github.io/zaotuixiu/",
+  "hosting": "github-pages",
+  "indexing": true,
   "owner": { "name": "pingfan", "url": "https://github.com/pingfanfan" },
-  "feedbackUrl": "",
-  "updatedAt": "2026-11-11",
+  "feedbackUrl": "https://github.com/pingfanfan/zaotuixiu/issues",
+  "updatedAt": "2026-12-02",
   "analytics": { "cloudflareToken": "", "ga4MeasurementId": "" }
 }

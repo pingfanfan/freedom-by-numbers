@@ -2,20 +2,20 @@
   "name": "自在有数 · 财务自由计算器",
   "short_name": "自在有数",
   "lang": "zh-CN",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/zaotuixiu/",
+  "scope": "/zaotuixiu/",
   "display": "standalone",
   "background_color": "#f6f7f9",
   "theme_color": "#242d3e",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/zaotuixiu/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/zaotuixiu/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

@@ -1,5 +1,7 @@
 # 自在有数
 
+[直接使用免费网页](https://pingfanfan.github.io/zaotuixiu/) · [公开网页发布仓库](https://github.com/pingfanfan/zaotuixiu)
+
 中文财务自由计算器，原生 HTML / CSS / JavaScript，无第三方运行时依赖。财务资料仅存储在浏览器 localStorage。
 
 运行：`npm run dev`，打开 http://127.0.0.1:43187 。检查计算：`npm test`。
@@ -16,4 +18,4 @@
 
 当前资产、月收入、当前支出及目标支出支持手动金额、拖动滑块、常用金额下拉三种输入方式；固定和各阶段年化利率也有滑块及常用档位。控件双向同步，手动金额保留至分，金额滑块范围按输入自动扩展；滑动或键盘方向键使用便于试算的增量。所有常用数值只是输入预设，不表示建议。
 
-独立站上线配置与统计接入见 [docs/launch.md](docs/launch.md)。`npm run build` 生成搜索、社交分享与运行配置；`site.config.json` 中填写自己的域名和统计公开 ID。关于、隐私和 404 页源文件在 `site-templates/`，生成后位于 `dist/`。当前私有预览不开放搜索收录，尚未配置统计账户。
+GitHub Pages 发布、独立域名与统计接入见 [docs/launch.md](docs/launch.md)。原开发仓库保留私有，独立公开仓库只发布网页文件。GitHub Actions 检查和部署，访客的计算在浏览器中完成。`npm run build` 生成搜索、社交分享与运行配置；`node scripts/prepare-pages.mjs ../zaotuixiu-pages` 准备公开发布目录。关于、隐私和 404 页源文件在 `site-templates/`，生成后位于 `dist/`。公开站点允许搜索抓取，第三方统计账户尚未配置。
