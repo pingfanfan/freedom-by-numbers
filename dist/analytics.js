@@ -13,7 +13,7 @@ function activate(){
   activated=true;
   const {cloudflareToken,ga4MeasurementId}=siteConfig.analytics;
   if(cloudflareToken){
-    const script=document.createElement('script');script.src='https://static.cloudflareinsights.com/beacon.min.js';script.defer=true;
+    const script=document.createElement('script');script.type='module';script.src='https://static.cloudflareinsights.com/beacon.min.js';script.defer=true;
     script.dataset.cfBeacon=JSON.stringify({token:cloudflareToken,spa:false});document.head.append(script);
   }
   if(ga4MeasurementId){

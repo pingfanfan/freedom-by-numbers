@@ -3,7 +3,8 @@ import {initAnalytics,analyticsChoice,setAnalyticsChoice,trackingConfigured,trac
 
 initAnalytics();
 const banner=document.createElement('aside');banner.className='analytics-banner';banner.setAttribute('aria-label','访问统计偏好');banner.hidden=true;
-banner.innerHTML='<div><strong>帮助改进这个免费工具</strong><p>允许统计访问和功能使用情况，统计不包含你填写的存款、收入或支出。你可以随时修改选择。</p></div><div class="analytics-actions"><button type="button" class="primary-button" data-choice="yes">允许访问统计</button><button type="button" class="download-button" data-choice="no">暂不允许</button><a href="./privacy.html">隐私说明 ↗</a></div>';
+const analyticsScope=siteConfig.analytics.ga4MeasurementId?'页面访问、性能和功能使用情况':'页面访问和性能';
+banner.innerHTML='<div><strong>帮助改进这个免费工具</strong><p>允许统计'+analyticsScope+'，统计不包含你填写的存款、收入或支出。你可以随时修改选择。</p></div><div class="analytics-actions"><button type="button" class="primary-button" data-choice="yes">允许访问统计</button><button type="button" class="download-button" data-choice="no">暂不允许</button><a href="./privacy.html">隐私说明 ↗</a></div>';
 document.body.append(banner);
 if(trackingConfigured&&!trackingBlocked&&analyticsChoice()===null)banner.hidden=false;
 banner.addEventListener('click',e=>{

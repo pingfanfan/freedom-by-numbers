@@ -2,6 +2,8 @@
 
 [直接使用免费网页](https://pingfanfan.github.io/zaotuixiu/) · [公开网页发布仓库](https://github.com/pingfanfan/zaotuixiu)
 
+[MIT 开源协议](LICENSE) · [参与贡献](CONTRIBUTING.md) · [搜索收录与流量统计](docs/discovery.md)
+
 中文财务自由计算器，原生 HTML / CSS / JavaScript，无第三方运行时依赖。财务资料仅存储在浏览器 localStorage。
 
 运行：`npm run dev`，打开 http://127.0.0.1:43187 。检查计算：`npm test`。
@@ -18,4 +20,4 @@
 
 当前资产、月收入、当前支出及目标支出支持手动金额、拖动滑块、常用金额下拉三种输入方式；固定和各阶段年化利率也有滑块及常用档位。控件双向同步，手动金额保留至分，金额滑块范围按输入自动扩展；滑动或键盘方向键使用便于试算的增量。所有常用数值只是输入预设，不表示建议。
 
-GitHub Pages 发布、独立域名与统计接入见 [docs/launch.md](docs/launch.md)。原开发仓库保留私有，独立公开仓库只发布网页文件。GitHub Actions 检查和部署，访客的计算在浏览器中完成。`npm run build` 生成搜索、社交分享与运行配置；`node scripts/prepare-pages.mjs ../zaotuixiu-pages` 准备公开发布目录。关于、隐私和 404 页源文件在 `site-templates/`，生成后位于 `dist/`。公开站点允许搜索抓取，第三方统计账户尚未配置。
+GitHub Pages 发布与独立域名接入见 [docs/launch.md](docs/launch.md)。完整源码以 MIT 协议开放，独立发布仓库保留网页文件。GitHub Actions 检查和部署，访客的计算在浏览器中完成。`npm run build` 生成搜索、社交分享与运行配置；`node scripts/prepare-pages.mjs ../zaotuixiu-pages` 准备公开发布目录。关于、隐私和规划说明页源文件在 `site-templates/`，生成后位于 `dist/`。公开站点允许搜索抓取，并在部署后通过 IndexNow 通知参与的搜索引擎。已配置 Cloudflare Web Analytics，访客允许后才加载，不采集财务表单内容。Google、Bing 和百度的站长验证标识可填入 `site.config.json` 的 `seo.verification`，首次所有权验证仍需在维护者自己的账号内完成。

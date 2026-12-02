@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {normalizeSiteUrl} from './site-url.mjs';
 const config=JSON.parse(await readFile(new URL('../site.config.json',import.meta.url),'utf8'));
 const base=normalizeSiteUrl(process.argv[2]||config.siteUrl);
-for(const route of ['','about.html','privacy.html','app.js','model.js','site.js','analytics.js','runtime-config.js','styles.css','favicon.svg','robots.txt','sitemap.xml','manifest.webmanifest','social-card.png','icons/icon-192.png']){
+for(const route of ['','about.html','privacy.html','financial-freedom.html','savings-runway.html','app.js','model.js','site.js','analytics.js','runtime-config.js','styles.css','favicon.svg','robots.txt','sitemap.xml','manifest.webmanifest','social-card.png','icons/icon-192.png','indexnow.json']){
   const response=await fetch(new URL(route,base),{signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw new Error(`${route}: HTTP ${response.status}`);
   if(route===''){

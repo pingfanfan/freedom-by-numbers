@@ -1,11 +1,26 @@
 {
   "name": "自在有数",
-  "description": "免费的财务自由计算器。输入存款、月收入与生活目标，查看达成时间、资产增长曲线及个人财务自由表。",
+  "description": "免费财务自由与 FIRE 退休规划计算器。输入存款、月收入和生活支出，结合通胀及分阶段利率，估算达成时间，生成现在与自由目标对照的存款支撑表。无需注册，财务资料留在本机。",
   "siteUrl": "https://pingfanfan.github.io/zaotuixiu/",
   "hosting": "github-pages",
   "indexing": true,
-  "owner": { "name": "pingfan", "url": "https://github.com/pingfanfan" },
+  "owner": {
+    "name": "pingfan",
+    "url": "https://github.com/pingfanfan"
+  },
   "feedbackUrl": "https://github.com/pingfanfan/zaotuixiu/issues",
   "updatedAt": "2026-12-02",
-  "analytics": { "cloudflareToken": "", "ga4MeasurementId": "" }
+  "analytics": {
+    "cloudflareToken": "abc286f5209b4815b81a15d7aab650c6",
+    "ga4MeasurementId": ""
+  },
+  "seo": {
+    "title": "财务自由计算器 · FIRE 退休规划与存款支撑表 - 自在有数",
+    "verification": {
+      "google": "",
+      "bing": "",
+      "baidu": ""
+    },
+    "indexNowKey": "8659f92d44d9ec9e56514a5d8ea4f7a9"
+  }
 }
